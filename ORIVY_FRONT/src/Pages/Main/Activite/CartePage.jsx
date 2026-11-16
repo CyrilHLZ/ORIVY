@@ -213,6 +213,9 @@ const ClicCarte = ({ onClic }) => {
 
 /* En dessous de ce zoom, les épingles s'empileraient : on montre de petits points */
 const ZOOM_EPINGLES = 10;
+// Plafond d'épingles emoji en DOM : au-delà (ex. Paris « tout voir »), les lieux en trop
+// restent visibles en points canvas (rapides). Évite de créer des milliers de marqueurs DOM.
+const MAX_EPINGLES = 250;
 
 /* Dernier choix de catégories, retrouvé à la visite suivante (sur cet appareil seulement) */
 const CLE_CHOIX = 'orivy.carte.categories';
@@ -402,12 +405,31 @@ const CartePage = () => {
             .filter((l) => l.latitude != null && (actives.length === 0 || actives.includes(l.categorie)));
     }, [featureDep, lieuxDep, activites, actives]);
 
-    /* Vue rapprochée : les épingles de la zone affichée seulement (+ une marge), et toujours celle du lieu ouvert */
+    /* Lieux dans le cadre visible (+ une marge), au zoom rapproché seulement */
+    const dansLeCadre = useMemo(() => {
+        if (zoom < ZOOM_EPINGLES || !limites) return [];
+        const zone = limites.pad(0.2);
+        return visibles.filter((l) => zone.contains([l.latitude, l.longitude]));
+    }, [visibles, zoom, limites]);
+
+    /* Zone très dense : plus de lieux que d'épingles affichables → on invite à zoomer / filtrer */
+    const tropDense = dansLeCadre.length > MAX_EPINGLES;
+
+    /* Vue rapprochée : les épingles du cadre, PLAFONNÉES (le reste reste en points canvas),
+       et toujours celle du lieu ouvert. Au-delà du plafond on échantillonne pour les répartir. */
     const epingles = useMemo(() => {
         if (zoom < ZOOM_EPINGLES || !limites) return visibles.filter((l) => l.id === selection?.id);
-        const zone = limites.pad(0.2);
-        return visibles.filter((l) => l.id === selection?.id || zone.contains([l.latitude, l.longitude]));
-    }, [visibles, zoom, limites, selection]);
+        let choisies = dansLeCadre;
+        if (dansLeCadre.length > MAX_EPINGLES) {
+            const pas = Math.ceil(dansLeCadre.length / MAX_EPINGLES);
+            choisies = dansLeCadre.filter((_, i) => i % pas === 0);
+        }
+        if (selection && !choisies.some((l) => l.id === selection.id)) {
+            const sel = visibles.find((l) => l.id === selection.id);
+            if (sel) choisies = [...choisies, sel];
+        }
+        return choisies;
+    }, [dansLeCadre, visibles, zoom, limites, selection]);
 
     const basculerCategorie = (cle) => setActives((liste) => (liste.includes(cle) ? liste.filter((c) => c !== cle) : [...liste, cle]));
 
@@ -615,8 +637,9 @@ const CartePage = () => {
                     );
                 })}
 
-                {/* Vue éloignée : de petits points de couleur */}
-                {zoom < ZOOM_EPINGLES && <PointsLieux lieux={visibles} onClic={ouvrir} />}
+                {/* Points de couleur (canvas, rapide) : au zoom éloigné, OU au zoom rapproché quand
+                    c'est dense — les lieux au-delà du plafond d'épingles restent ainsi visibles et cliquables. */}
+                {(zoom < ZOOM_EPINGLES || tropDense) && <PointsLieux lieux={visibles} onClic={ouvrir} />}
 
                 {/* Vue rapprochée : les vraies épingles */}
                 {epingles.map((lieu) => {
@@ -694,6 +717,11 @@ const CartePage = () => {
                         </Puce>
                     ))}
                 </Puces>
+                {tropDense && (
+                    <p className="carte-indice" role="status">
+                        Beaucoup de lieux ici — zoome ou choisis des catégories pour les voir en détail.
+                    </p>
+                )}
             </div>
 
             {/* Boutons flottants */}

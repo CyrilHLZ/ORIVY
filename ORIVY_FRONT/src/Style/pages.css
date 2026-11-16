@@ -65,6 +65,18 @@
 }
 .carte-outils .puces { margin: 0; padding-inline: 0; }
 .carte-outils .puce { box-shadow: var(--ombre-1); }
+/* Indice « zone trop dense » : une étiquette discrète sous les filtres */
+.carte-indice {
+  margin: 0;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: var(--espace-1) var(--espace-3);
+  border-radius: var(--rayon-pilule);
+  background: var(--couleur-surface);
+  box-shadow: var(--ombre-1);
+  font-size: var(--taille-s);
+  color: var(--couleur-texte-doux, var(--couleur-texte));
+}
 
 /* Boutons flottants à droite */
 .carte-flottants {
