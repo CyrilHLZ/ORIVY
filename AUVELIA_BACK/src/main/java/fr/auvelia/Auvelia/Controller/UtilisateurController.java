@@ -23,6 +23,7 @@ import org.springframework.http.HttpHeaders;
 
 import fr.auvelia.Auvelia.DTO.ChangementEmailDto;
 import fr.auvelia.Auvelia.DTO.ChangementMotDePasseDto;
+import fr.auvelia.Auvelia.DTO.InscriptionDto;
 import fr.auvelia.Auvelia.DTO.SuppressionCompteDto;
 import fr.auvelia.Auvelia.DTO.UtilisateurPriveeDto;
 import fr.auvelia.Auvelia.DTO.UtilisateurPublicDto;
@@ -53,8 +54,8 @@ public class UtilisateurController {
 
     @PostMapping("/inscription")
     @ResponseStatus(HttpStatus.CREATED)
-    public UtilisateurPriveeDto inscription(@RequestBody Utilisateur utilisateur) {
-        return UtilisateurPriveeDto.depuis(utilisateurService.creerUtilisateur(utilisateur));
+    public UtilisateurPriveeDto inscription(@Valid @RequestBody InscriptionDto inscription) {
+        return UtilisateurPriveeDto.depuis(utilisateurService.creerUtilisateur(inscription));
     }
 
     @PutMapping("/{id}")

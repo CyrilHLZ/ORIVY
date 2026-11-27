@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import fr.auvelia.Auvelia.DTO.InscriptionDto;
 import fr.auvelia.Auvelia.Model.Utilisateur;
 import fr.auvelia.Auvelia.Repository.UtilisateurRepository;
 
@@ -30,23 +31,36 @@ public class UtilisateurService {
         this.limiteur = limiteur;
     }
 
-    public Utilisateur creerUtilisateur(Utilisateur utilisateur) {
-        if (utilisateurRepository.findByEmail(utilisateur.getEmail()).isPresent()) {
+    public Utilisateur creerUtilisateur(InscriptionDto inscription) {
+        String email = normaliser(inscription.email());
+        if (utilisateurRepository.findByEmailIgnoreCase(email).isPresent()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Un compte existe déjà avec cet email.");
         }
-        validerMotDePasse(utilisateur.getMotDePasse());
-        
+        validerMotDePasse(inscription.motDePasse());
+
+        // Un objet NEUF (id = null) : save() crée forcément un compte, il ne peut pas en écraser un
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setPrenom(inscription.prenom().trim());
+        utilisateur.setNom(inscription.nom().trim());
+        utilisateur.setVille(inscription.ville() == null || inscription.ville().isBlank() ? null : inscription.ville().trim());
+        utilisateur.setEmail(email);
         utilisateur.setRole(ROLE_UTILISATEUR);
-        utilisateur.setMotDePasse(passwordEncoder.encode(utilisateur.getMotDePasse()));
+        utilisateur.setMotDePasse(passwordEncoder.encode(inscription.motDePasse()));
         return utilisateurRepository.save(utilisateur);
     }
 
+    // « Toto@X.fr » et « toto@x.fr » sont la même adresse : on range toujours la version minuscule
+    private static String normaliser(String email) {
+        return email == null ? "" : email.trim().toLowerCase();
+    }
+
     public Utilisateur authentifierUtilisateur(String email, String motDePasse) {
-        String cle = email == null ? "" : email.trim().toLowerCase();
+        String cle = normaliser(email);
         limiteur.verifier(cle);   // 429 si cet e-mail a trop échoué récemment
 
         // Même message si l'e-mail n'existe pas ou si le mot de passe est faux : on ne révèle rien
-        Utilisateur utilisateur = utilisateurRepository.findByEmail(email).orElse(null);
+        // (IgnoreCase : les anciens comptes créés avec des majuscules restent joignables)
+        Utilisateur utilisateur = utilisateurRepository.findByEmailIgnoreCase(cle).orElse(null);
         if (utilisateur == null || motDePasse == null || !passwordEncoder.matches(motDePasse, utilisateur.getMotDePasse())) {
             limiteur.echec(cle);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect.");
@@ -109,10 +123,11 @@ public class UtilisateurService {
     public Utilisateur changerEmail(Long id, String motDePasse, String nouvelEmail) {
         Utilisateur utilisateur = trouverUtilisateur(id);
         verifierMotDePasseActuel(utilisateur, motDePasse);
-        if (utilisateurRepository.findByEmail(nouvelEmail).isPresent()) {
+        String email = normaliser(nouvelEmail);
+        if (utilisateurRepository.findByEmailIgnoreCase(email).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Un compte existe déjà avec cet email.");
         }
-        utilisateur.setEmail(nouvelEmail);
+        utilisateur.setEmail(email);
         return utilisateurRepository.save(utilisateur);
     }
 

@@ -32,6 +32,9 @@
 	# Protections de base
 	header {
 		X-Content-Type-Options nosniff
+		# HSTS : le navigateur retient (1 an) de ne venir QU'EN HTTPS, même si on tape http://
+		# Ignoré en HTTP simple (essai sur ton PC, tunnel) : les navigateurs ne le lisent qu'en HTTPS
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
