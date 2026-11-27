@@ -10,22 +10,22 @@
 # Dans .env.prod, en plus des secrets habituels :
 #   NGROK_AUTHTOKEN=...                     (tableau de bord ngrok → Your Authtoken)
 #   SITE_DOMAIN=ton-sous-domaine.ngrok-free.app   (ngrok → Domains → ton domaine statique gratuit)
-#   ORIVY_CORS_ORIGINES=https://ton-sous-domaine.ngrok-free.app
+#   AUVELIA_CORS_ORIGINES=https://ton-sous-domaine.ngrok-free.app
 # =====================================================================
 services:
 
   site:
     ports: !reset []              # plus aucun port public : le tunnel ngrok suffit
     environment:
-      ORIVY_SITE: ":80"           # Caddy écoute en HTTP sur le réseau interne ; ngrok gère le HTTPS
+      AUVELIA_SITE: ":80"           # Caddy écoute en HTTP sur le réseau interne ; ngrok gère le HTTPS
 
   back:
     environment:
-      ORIVY_COOKIE_SECURE: "true" # ngrok sert en HTTPS → le cookie de connexion peut être « Secure »
+      AUVELIA_COOKIE_SECURE: "true" # ngrok sert en HTTPS → le cookie de connexion peut être « Secure »
 
   ngrok:
     image: ngrok/ngrok:3-alpine
-    container_name: orivy-ngrok
+    container_name: auvelia-ngrok
     command: ["http", "--url", "https://${SITE_DOMAIN:?SITE_DOMAIN manquant dans .env.prod}", "site:80"]
     environment:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?NGROK_AUTHTOKEN manquant dans .env.prod}

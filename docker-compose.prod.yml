@@ -1,54 +1,56 @@
 # =====================================================================
-# ORIVY en ligne : la base, le back et le site, d'une seule commande sur le serveur :
+# AUVELIA en ligne : la base, le back et le site, d'une seule commande sur le serveur :
 #     docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 # Les secrets viennent de .env.prod (jamais dans git : copier .env.prod.example).
 # =====================================================================
+name: auvelia   # nom du projet Docker (conteneurs et volumes auvelia-…), quel que soit le nom du dossier
 services:
 
   base:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: orivy
-      POSTGRES_USER: orivy
-      POSTGRES_PASSWORD: ${ORIVY_DB_PASSWORD}
+      POSTGRES_DB: auvelia
+      POSTGRES_USER: auvelia
+      POSTGRES_PASSWORD: ${AUVELIA_DB_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data      # les données survivent aux mises à jour
     healthcheck:                              # le back attend que la base soit prête
-      test: ["CMD-SHELL", "pg_isready -U orivy -d orivy"]
+      test: ["CMD-SHELL", "pg_isready -U auvelia -d auvelia"]
       interval: 5s
       retries: 10
 
   back:
-    build: ./ORIVY_BACK
+    build: ./AUVELIA_BACK
     restart: unless-stopped
     depends_on:
       base:
         condition: service_healthy
     environment:
-      ORIVY_DB_URL: jdbc:postgresql://base:5432/orivy
-      ORIVY_DB_USER: orivy
-      ORIVY_DB_PASSWORD: ${ORIVY_DB_PASSWORD}
-      ORIVY_JWT_SECRET: ${ORIVY_JWT_SECRET}
-      ORIVY_ADMIN_EMAIL: ${ORIVY_ADMIN_EMAIL}
-      ORIVY_ADMIN_MOT_DE_PASSE: ${ORIVY_ADMIN_MOT_DE_PASSE}
-      ORIVY_CORS_ORIGINES: ${ORIVY_CORS_ORIGINES}
-      ORIVY_OSM_IMPORT_AUTO: ${ORIVY_OSM_IMPORT_AUTO:-true}   # false : pas d'import OpenStreetMap auto (bouton admin seulement)
-      ORIVY_OSM_FICHIER: ${ORIVY_OSM_FICHIER:-}   # ex. /osm/lieux-osm.jsonl : import depuis le fichier, sans Overpass
+      AUVELIA_DB_URL: jdbc:postgresql://base:5432/auvelia
+      AUVELIA_DB_USER: auvelia
+      AUVELIA_DB_PASSWORD: ${AUVELIA_DB_PASSWORD}
+      AUVELIA_JWT_SECRET: ${AUVELIA_JWT_SECRET}
+      AUVELIA_ADMIN_EMAIL: ${AUVELIA_ADMIN_EMAIL}
+      AUVELIA_ADMIN_MOT_DE_PASSE: ${AUVELIA_ADMIN_MOT_DE_PASSE}
+      AUVELIA_CORS_ORIGINES: ${AUVELIA_CORS_ORIGINES}
+      AUVELIA_OSM_IMPORT_AUTO: ${AUVELIA_OSM_IMPORT_AUTO:-true}   # false : pas d'import OpenStreetMap auto (bouton admin seulement)
+      AUVELIA_OSM_FICHIER: ${AUVELIA_OSM_FICHIER:-}   # ex. /osm/lieux-osm.jsonl : import depuis le fichier, sans Overpass
+      AUVELIA_COOKIE_SECURE: ${AUVELIA_COOKIE_SECURE:-false}   # true en HTTPS (VPS + domaine) : cookie de connexion envoyé seulement en HTTPS
     volumes:
       - uploads:/app/uploads                  # photos et vidéos des membres
       - ./osm:/osm:ro                         # extrait OpenStreetMap préparé par scripts/osm/preparer.sh
     # Pas de « ports » : le back n'est joignable QUE par Caddy, pas depuis Internet
 
   site:
-    build: ./ORIVY_FRONT
+    build: ./AUVELIA_FRONT
     restart: unless-stopped
     depends_on: [back]
     environment:
-      ORIVY_SITE: ${ORIVY_SITE}
+      AUVELIA_SITE: ${AUVELIA_SITE}
     ports:
-      - "${ORIVY_PORT_HTTP:-80}:80"
-      - "${ORIVY_PORT_HTTPS:-443}:443"
+      - "${AUVELIA_PORT_HTTP:-80}:80"
+      - "${AUVELIA_PORT_HTTPS:-443}:443"
     volumes:
       - caddy_data:/data                      # les certificats HTTPS (ne pas les redemander à chaque fois)
 

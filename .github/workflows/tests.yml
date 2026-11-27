@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ORIVY_BACK
+        working-directory: AUVELIA_BACK
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -25,13 +25,13 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ORIVY_FRONT
+        working-directory: AUVELIA_FRONT
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: ORIVY_FRONT/package-lock.json
+          cache-dependency-path: AUVELIA_FRONT/package-lock.json
       - run: npm ci
       - run: npm run build

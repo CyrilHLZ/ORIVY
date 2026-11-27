@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 322 112" role="img" aria-labelledby="auvelia-titre">
+  <title id="auvelia-titre">AUVELIA</title>
+  <!--
+    Logotype AUVELIA, version à intégrer en ligne dans React.
+    - Lettres A U V E L I A et sentier : currentColor.
+    - Épingle de carte devant le mot : var(--couleur-principale, #A34E2C).
+    (Attention : un double tiret est interdit dans un commentaire XML.)
+    Grille : hauteur des capitales de y=24 à y=78, trait de 10, bouts arrondis.
+  -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- L'épingle : cercle de rayon 24 centré sur la ligne médiane (y=51)
+         + pointe en V qui descend sous la ligne de base, jusqu'à y=100. -->
+    <path class="auvelia-epingle" stroke="var(--couleur-principale, #A34E2C)" stroke-width="10"
+          d="M40 100 L19.1 62.8 A24 24 0 1 1 60.9 62.8 Z"/>
+    <!-- Le sentier : pointillés (un point tous les 12) qui partent de la pointe de l'épingle et soulignent le mot. -->
+    <path class="auvelia-sentier" stroke="currentColor" stroke-width="6" stroke-dasharray="0 12"
+          d="M54 100 H306"/>
+    <!-- A U V E L I A : capitales géométriques à trait constant. -->
+    <path class="auvelia-lettres" stroke="currentColor" stroke-width="10"
+          d="M78 78 L93 24 L108 78 M82.4 62 H103.6 M120 24 V64 A14 14 0 0 0 148 64 V24 M160 24 L175 78 L190 24 M224 24 H202 V78 H224 M202 51 H219 M236 24 V78 H256 M268 24 V78 M280 78 L295 24 L310 78 M284.4 62 H305.6"/>
+  </g>
+</svg>
