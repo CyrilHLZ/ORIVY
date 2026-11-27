@@ -65,7 +65,7 @@ export const MentionsLegales = () => (
             <p>Les photos, vidéos et textes publiés par les membres restent leur propriété (voir les conditions d'utilisation).</p>
         </> },
         { titre: 'Données et services tiers', contenu: <>
-            <p>Cartes : © les contributeurs OpenStreetMap (licence ODbL). Recherche de communes et d'adresses :
+            <p>Cartes : © les contributeurs OpenStreetMap (licence ODbL), fond de carte © CARTO. Recherche de communes et d'adresses :
                API Géo et API Adresse de l'État (data.gouv.fr). Météo : Open-Meteo. Certaines photos de lieux :
                Wikimedia Commons, sous la licence indiquée sur leur fiche.</p>
         </> },

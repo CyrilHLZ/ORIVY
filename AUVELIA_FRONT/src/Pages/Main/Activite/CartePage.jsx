@@ -25,6 +25,7 @@ import { ChoixSegmente, OPTIONS_RAYON, Puce, Puces } from '../../../Composants/F
 import AvisLieu from '../../../Composants/AvisLieu.jsx';
 import FenetreConfirmation from '../../../Composants/Fenetre.jsx';
 import FenetreSuggestion from '../../../Composants/FenetreSuggestion.jsx';
+import { FOND_CARTE } from '../../../Constants/fondCarte.js';
 
 /*
  * Page Carte (maquette design/maquettes/carte.html) — parcours par zones, pour rester fluide
@@ -589,13 +590,8 @@ const CartePage = () => {
                 zoomControl={false}
                 scrollWheelZoom
             >
-                {/* Fond Google Maps (tuiles « routier »). Rendu identique à Google Maps. */}
-                <TileLayer
-                    attribution="&copy; Google Maps · Contours &copy; IGN (Licence Ouverte)"
-                    url="https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
-                    subdomains={['mt0', 'mt1', 'mt2', 'mt3']}
-                    maxZoom={20}
-                />
+                {/* Fond OpenStreetMap (CARTO Voyager) : voir Constants/fondCarte.js */}
+                <TileLayer {...FOND_CARTE} attribution={`${FOND_CARTE.attribution} · Contours &copy; IGN (Licence Ouverte)`} />
                 <ZoomControl position="bottomleft" />
                 <PiloteCarte vue={vue} />
                 <SuiviZoom onZoom={setZoom} onLimites={setLimites} />

@@ -4,6 +4,7 @@ import { categorie } from '../../../Constants/categories.js';
 import Photo from '../../../Composants/Photo.jsx';
 import Bouton from '../../../Composants/Bouton.jsx';
 import { BadgeCategorie } from '../../../Composants/Badges.jsx';
+import { FOND_CARTE } from '../../../Constants/fondCarte.js';
 
 /*
  * Panneau qui se déroule sous une ligne du tableau Admin :
@@ -24,9 +25,8 @@ const DetailPoint = ({ point, onModifier }) => {
                 {aDesCoordonnees ? (
                     <MapContainer center={[point.latitude, point.longitude]} zoom={13} zoomControl={false} dragging={false}
                                   scrollWheelZoom={false} doubleClickZoom={false} touchZoom={false} keyboard={false}>
-                        {/* Même fond Google Maps que la carte principale */}
-                        <TileLayer url="https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
-                                   subdomains={['mt0', 'mt1', 'mt2', 'mt3']} attribution="&copy; Google Maps" />
+                        {/* Même fond que la carte principale */}
+                        <TileLayer {...FOND_CARTE} />
                         <CircleMarker center={[point.latitude, point.longitude]} radius={9}
                                       pathOptions={{ color: '#FFFFFF', weight: 3, fillColor: '#A34E2C', fillOpacity: 1 }} />
                     </MapContainer>
