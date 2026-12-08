@@ -93,6 +93,10 @@ import fondMuseeNuitHiver from '../Style/fonds/musee-nuit-hiver.jpg';
 // Fonds des pages connexion / inscription (fournis par l'utilisateur le 2026-10-25 : tout le monde de dos)
 import fondConnexion from '../Style/fonds/connexion.jpg';
 import fondInscription from '../Style/fonds/inscription.jpg';
+// Connexion en hiver (fournies par l'utilisateur le 2026-12-08) : même cadrage, donc mêmes coordonnées d'effets
+import fondConnexionHiver from '../Style/fonds/connexion-hiver.jpg';
+import fondConnexionNuitHiver from '../Style/fonds/connexion-nuit-hiver.jpg';
+import fondInscriptionNuit from '../Style/fonds/inscription-nuit.jpg';
 
 /* Effets communs aux deux nuits du château (même cadrage en été et en hiver) */
 const EFFETS_MONUMENT_NUIT = [
@@ -473,6 +477,16 @@ export const FONDS_AUTH = {
         { type: 'phare', x: 57, y: 39 },                                              // la nuit, au bout de la pointe
         { type: 'hirondelles', x: 86, y: 20, echelle: 0.6 },                          // des mouettes
         { type: 'herbes', x: 50, y: 82, l: 50, h: 18 },
+      ],
+      // En hiver, la neige : les herbes ne bougent plus (couvertes) ; la nuit, la lune remplace le soleil
+      variantes: [
+        { theme: 'nuit', saisons: ['hiver', 'noel'], fond: fondConnexionNuitHiver, ratio: 1672 / 941, ciel: CIEL['connexion-nuit-hiver'],
+          etoiles: true, floconsSeuls: true, retirer: ['soleil', 'miroir', 'nuages', 'hirondelles', 'herbes'],
+          effetsEnPlus: [
+            { type: 'lune', x: 83.7, y: 20, t: 6 },
+            { type: 'miroir', x: 81.5, y: 47, l: 5, h: 26 },                          // le chemin de la lune sur la mer
+          ] },
+        { saisons: ['hiver', 'noel'], fond: fondConnexionHiver, ratio: 1672 / 941, floconsSeuls: true, retirer: ['herbes'] },
       ] },
     // Inscription : un ami court pour rejoindre la bande, sur le chemin au-dessus de la rivière
     '/inscription': { fond: fondInscription, ratio: 1672 / 941, cadrage: '30% 60%',
@@ -489,6 +503,15 @@ export const FONDS_AUTH = {
         { type: 'papillons', x: 60, y: 60, l: 18, h: 14 },
         { type: 'hirondelles', x: 37, y: 22, echelle: 0.6 },                          // autour du château
         { type: 'fenetres', points: [{ x: 30, y: 33 }, { x: 33.5, y: 32 }, { x: 37, y: 31 }] },
+      ],
+      // La nuit : la pleine lune et son reflet dans la rivière ; plus de soleil, de pollen ni de papillons
+      variantes: [
+        { theme: 'nuit', fond: fondInscriptionNuit, ratio: 1672 / 941, ciel: CIEL['inscription-nuit'], etoiles: true,
+          retirer: ['soleil', 'miroir', 'nuages', 'pollen', 'papillons', 'hirondelles'],
+          effetsEnPlus: [
+            { type: 'lune', x: 83.9, y: 17.6, t: 6 },
+            { type: 'miroir', x: 69.5, y: 59, l: 3.5, h: 16 },                       // la lune dans la rivière
+          ] },
       ] },
 };
 

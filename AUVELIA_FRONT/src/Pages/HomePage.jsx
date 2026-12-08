@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import Icone from '../Composants/Icone.jsx';
 import Compteur from '../Composants/Compteur.jsx';
 import { useLieux } from '../Hooks/useLieux.js';
+import { useSaison, useTheme } from '../Hooks/useMoment.js';
 
 /* (31) Le titre apparaît mot par mot : chaque mot est un <span> avec son rang --i */
 const MOTS_TITRE = [['Découvre'], ['la'], ['France,'], ['vis', true], ["l'instant", true], [','], ['profite'], ['à'], ['plusieurs.']];
@@ -27,28 +28,6 @@ const MOTS_TITRE = [['Découvre'], ['la'], ['France,'], ['vis', true], ["l'insta
  * de progression et le repli pour les navigateurs sans « scroll-driven animations ».
  * Sans JavaScript, tout reste lisible et cliquable.
  */
-
-/* Saison courante, et mise à jour si elle change (aperçu, passage à minuit…) */
-const useSaison = () => {
-    const [saison, setSaison] = useState(() => document.documentElement.getAttribute('data-saison'));
-    useEffect(() => {
-        const ecouter = (e) => setSaison(e.detail.saison);
-        window.addEventListener('auvelia:saison', ecouter);
-        return () => window.removeEventListener('auvelia:saison', ecouter);
-    }, []);
-    return saison;
-};
-
-/* Thème horaire courant (aube, jour, crepuscule, nuit), mis à jour à chaque changement (themes.js) */
-const useTheme = () => {
-    const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme'));
-    useEffect(() => {
-        const ecouter = (e) => setTheme(e.detail.theme);
-        window.addEventListener('auvelia:theme', ecouter);
-        return () => window.removeEventListener('auvelia:theme', ecouter);
-    }, []);
-    return theme;
-};
 
 /*
  * Ambiance animée posée sur les photos (purement décorative, aria-hidden).
